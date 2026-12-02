@@ -804,3 +804,11 @@ PostsData.latest # The latest posts, and VideosData.latest the latest videos
 ```
 
 Ruby looks a constant up where its method is written, so without `LowData::Queries` a table like `Users` in the module isn't found. `Table` is the table of the repository that includes the module, so it's written `Table(...)`, which is resolved there. Each of the module's queries is a class method of the repository too, as its own methods are.
+
+**Use Sequel for the rest.** A repository's methods have the Sequel database as `db` for what data expressions can't do yet, like taking a maximum. It's private so it isn't a class method:
+
+```ruby
+class PostsData < LowData
+  def last_position = db[:posts].max(:position)
+end
+```

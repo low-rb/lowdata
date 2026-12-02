@@ -133,6 +133,11 @@ class LowData
 
   private
 
+  # The Sequel database for what data expressions can't do yet, like `db[:posts].max(:position)`.
+  def db
+    LowData.database
+  end
+
   def table_method?(name:)
     return false unless name.match?(/\A[A-Z]/)
     return true if name == :Table

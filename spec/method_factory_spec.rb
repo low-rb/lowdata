@@ -54,6 +54,11 @@ RSpec.describe 'Method Factory' do
     expect(repository.new.table).to eq(:instance_table)
   end
 
+  it 'gives its instances the Sequel database as db without a class method' do
+    expect(FactoryData.new.send(:db)).to be(LowData.database)
+    expect(FactoryData.respond_to?(:db, true)).to be(false)
+  end
+
   it 'does not define class methods for private methods or setters' do
     expect(FactoryData.respond_to?(:secret, true)).to be(false)
     expect(FactoryData.respond_to?(:title=)).to be(false)

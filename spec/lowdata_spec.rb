@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative '../lib/lowdata'
+require_relative 'helpers/database'
 
 RSpec.describe LowData do
   describe '.table' do
@@ -22,6 +23,53 @@ RSpec.describe LowData do
 
     it 'does not resolve constants on LowData itself' do
       expect { LowData::Typo }.to raise_error(NameError)
+    end
+  end
+
+  describe '.transaction' do
+    let(:database) { SpecDatabase.connect }
+
+    before do
+      database.create_table(:users) { primary_key :id }
+      database.create_table(:posts) do
+        primary_key :id
+        String :title
+      end
+      described_class.database = database
+    end
+
+    after { described_class.database = nil }
+
+    it 'keeps every write in the block when it finishes' do
+      described_class.transaction do
+        database[:users].insert
+        database[:posts].insert(title: 'Rye')
+      end
+
+      expect([database[:users].count, database[:posts].count]).to eq([1, 1])
+    end
+
+    it 'undoes every write in the block when it raises' do
+      expect do
+        described_class.transaction do
+          database[:users].insert
+          raise 'Failed'
+        end
+      end.to raise_error('Failed')
+
+      expect(database[:users].count).to eq(0)
+    end
+
+    it 'takes Sequel\'s options' do
+      described_class.transaction(rollback: :always) { database[:users].insert }
+
+      expect(database[:users].count).to eq(0)
+    end
+
+    it 'raises without a database' do
+      described_class.database = nil
+
+      expect { described_class.transaction { nil } }.to raise_error(LowData::ConfigError)
     end
   end
 end

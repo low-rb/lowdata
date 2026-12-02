@@ -38,6 +38,14 @@ class LowData
       @tables = nil
     end
 
+    # Runs a block in one transaction so writes through several repositories all happen or none do. It takes Sequel's
+    # options, like `LowData.transaction(isolation: :serializable) { ... }`.
+    def transaction(...)
+      raise ConfigError, ConfigError::MISSING_DATABASE if database.nil?
+
+      database.transaction(...)
+    end
+
     # The database's tables, cached until the database changes.
     def tables
       @tables ||= database.tables

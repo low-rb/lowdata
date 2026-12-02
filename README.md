@@ -812,3 +812,12 @@ class PostsData < LowData
   def last_position = db[:posts].max(:position)
 end
 ```
+
+**Write through several repositories at once.** `LowData.transaction` runs a block in one transaction, so every write in it happens or none do. It takes Sequel's options:
+
+```ruby
+LowData.transaction do
+  user_id = UsersData.create(user)
+  InviteRequestsData.joined(request_id, user_id)
+end
+```
